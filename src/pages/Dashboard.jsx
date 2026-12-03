@@ -5,7 +5,11 @@ import { Plot } from '@lucasmarkes/hairline/react'
 import { ErrorState, Fill, Kpi, Spinner } from '../components/ui'
 import { usePortfolioLogic } from '../hooks/usePortfolioLogic'
 import { assetsService } from '../services/assetsService'
-import { money, SECTOR_LIMIT } from '../services/portfolioMath'
+import { money, plural, SECTOR_LIMIT, sharePct } from '../services/portfolioMath'
+
+const POS = ['позиция', 'позиции', 'позиций']
+const GOAL_IN = ['цели', 'целях', 'целях']
+const GOAL_OF = ['цели', 'целей', 'целей']
 
 // one accent per chart: "invested" is the thing that matters, the target is a neutral step
 const ACCENT = '#1f5f4a'
@@ -64,19 +68,19 @@ export default function Dashboard() {
       <div className="page-head">
         <h1>Дашборд</h1>
         <p className="muted">
-          {empty ? 'Портфель пуст, ниже статистика всего каталога' : `${allocations.length} позиций в ${goals.length} целях`}
+          {empty ? 'Портфель пуст, ниже статистика всего каталога' : `${allocations.length} ${plural(allocations.length, POS)} в ${goals.length} ${plural(goals.length, GOAL_IN)}`}
         </p>
       </div>
 
       <section className="grid kpis" aria-label="Ключевые показатели">
-        <Kpi label="Стоимость портфеля" value={money(metrics.totalValue)} sub={`${allocations.length} позиций по цене покупки`} />
+        <Kpi label="Стоимость портфеля" value={money(metrics.totalValue)} sub={`${allocations.length} ${plural(allocations.length, POS)} по цене покупки`} />
         <Kpi
           label="Ожидаемый дивидендный доход"
           value={money(metrics.annualIncome)}
           sub={empty && catalog ? `в год · средняя доходность каталога ${catalog.avgYield.toFixed(2)}%` : `в год · ${metrics.yieldPct.toFixed(2)}% от стоимости`}
         />
         <Kpi label="Средневзвешенный риск" value={metrics.riskScore ? metrics.riskScore.toFixed(2) : '—'} sub="от 1 (низкий) до 3 (высокий)" />
-        <Kpi label="Прогресс к целям" value={`${metrics.progressPct.toFixed(1)}%`} sub={`вложено из суммы ${goals.length} целей`} />
+        <Kpi label="Прогресс к целям" value={`${metrics.progressPct.toFixed(1)}%`} sub={`вложено из суммы ${goals.length} ${plural(goals.length, GOAL_OF)}`} />
       </section>
 
       <div className="dash">
@@ -135,7 +139,7 @@ export default function Dashboard() {
                       {s.name}
                       {!empty && s.share > SECTOR_LIMIT && <span className="over">выше 40%</span>}
                     </span>
-                    <span className="val">{empty ? s.value : `${(s.share * 100).toFixed(1)}%`}</span>
+                    <span className="val">{empty ? s.value : sharePct(s.share)}</span>
                     <Fill value={s.share * 100} muted={i > 0} label={`${s.name}: доля`} />
                   </button>
                 </li>

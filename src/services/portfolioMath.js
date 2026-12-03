@@ -100,5 +100,17 @@ export function portfolioMetrics(goals, allocations) {
 export const goalProgress = (goal) =>
   goal.targetAmount ? Math.min(100, ((goal.allocatedAmount || 0) / goal.targetAmount) * 100) : 0
 
+/** Russian plural: plural(5, ['цель', 'цели', 'целей']) → 'целей' */
+export function plural(n, [one, few, many]) {
+  const m10 = n % 10
+  const m100 = n % 100
+  if (m10 === 1 && m100 !== 11) return one
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few
+  return many
+}
+
+/** Share 0–1 as a percent; tiny non-zero shares show as "<0.1%" instead of "0.0%". */
+export const sharePct = (s) => (s > 0 && s < 0.001 ? '<0.1%' : `${(s * 100).toFixed(1)}%`)
+
 export const money = (n, digits = 0) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: digits, minimumFractionDigits: digits }).format(n || 0)
