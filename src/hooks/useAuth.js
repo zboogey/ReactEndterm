@@ -26,7 +26,7 @@ export function useAuth() {
     initialized,
     loading: status === 'loading',
     error,
-    login: useCallback((data) => run(login, data, 'С возвращением!'), [run]),
+    login: useCallback((data) => run(login, data, 'Вы вошли в аккаунт'), [run]),
     signup: useCallback((data) => run(signup, data, 'Аккаунт создан'), [run]),
     logout: useCallback(() => run(logout, undefined, 'Вы вышли из аккаунта'), [run]),
   }

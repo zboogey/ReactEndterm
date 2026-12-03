@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Check, Circle } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { validateSignup } from '../services/authService'
 import { Field } from '../components/ui'
@@ -38,7 +39,7 @@ export default function Signup() {
         <ul className="pw-rules" aria-label="Требования к паролю">
           {rules.map((r, i) => (
             <li key={r.text} className={passed[i] ? 'ok' : ''}>
-              {passed[i] ? '✓' : '○'} {r.text}
+              {passed[i] ? <Check className="icon" size={14} /> : <Circle className="icon" size={14} />} {r.text}
             </li>
           ))}
         </ul>

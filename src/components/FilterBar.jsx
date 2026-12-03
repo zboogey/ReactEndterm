@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { FILTER_OPTIONS } from '../services/assetsService'
 import { PAGE_SIZES } from '../hooks/useAssetFilters'
 
@@ -19,9 +20,21 @@ const SORTS = [
 
 export default function FilterBar({ query, update, search, setSearch, reset, activeCount }) {
   const sortValue = query.sort ? `${query.sort}:${query.order || 'asc'}` : ''
+  // mobile only: the panel below the search box is collapsed until the user opens it
+  const [open, setOpen] = useState(false)
+  const filterCount = activeCount - (query.q ? 1 : 0)
 
   return (
-    <section className="filters" aria-label="Фильтры">
+    <section className={`filters ${open ? 'open' : ''}`} aria-label="Фильтры">
+      <button
+        type="button"
+        className="btn filters-toggle"
+        aria-expanded={open}
+        aria-controls="filters-panel"
+        onClick={() => setOpen(!open)}
+      >
+        {open ? 'Скрыть фильтры' : `Фильтры${filterCount ? ` (${filterCount})` : ''}`}
+      </button>
       <div className="field filter-search">
         <label htmlFor="search">Поиск</label>
         <input
@@ -33,6 +46,7 @@ export default function FilterBar({ query, update, search, setSearch, reset, act
         />
       </div>
 
+      <div id="filters-panel" className="filters-panel">
       {Object.entries(FILTER_OPTIONS).map(([key, options]) => (
         <div className="field" key={key}>
           <label htmlFor={`f-${key}`}>{LABELS[key]}</label>
@@ -100,6 +114,7 @@ export default function FilterBar({ query, update, search, setSearch, reset, act
       <button className="btn btn-ghost filter-reset" onClick={reset} disabled={!activeCount && !query.sort}>
         Сбросить{activeCount ? ` (${activeCount})` : ''}
       </button>
+      </div>
     </section>
   )
 }

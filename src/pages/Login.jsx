@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { Vault } from '@lucasmarkes/hairline/react'
 import { useAuth } from '../hooks/useAuth'
 import { validateLogin } from '../services/authService'
 import { isFirebaseConfigured } from '../services/firebase'
@@ -26,9 +25,6 @@ export default function Login() {
 
   return (
     <div className="auth">
-      <div className="auth-figure" aria-hidden="true">
-        <Vault label="Сейф" intensity={0.5} />
-      </div>
       <form className="card form auth-card" onSubmit={submit} noValidate>
         <h1>Вход</h1>
         {!isFirebaseConfigured && <p className="warning">Firebase не настроен: заполните .env (см. README).</p>}

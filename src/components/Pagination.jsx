@@ -1,3 +1,5 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+
 export default function Pagination({ page, totalPages, onChange }) {
   if (totalPages <= 1) return null
   const pages = Array.from({ length: totalPages }, (_, i) => i + 1).filter(
@@ -6,7 +8,8 @@ export default function Pagination({ page, totalPages, onChange }) {
   return (
     <nav className="pagination" aria-label="Страницы">
       <button className="btn btn-ghost" disabled={page <= 1} onClick={() => onChange(page - 1)}>
-        ← Назад
+        <ChevronLeft className="icon" size={16} />
+        Назад
       </button>
       {pages.map((p, i) => (
         <span key={p} className="page-group">
@@ -17,7 +20,8 @@ export default function Pagination({ page, totalPages, onChange }) {
         </span>
       ))}
       <button className="btn btn-ghost" disabled={page >= totalPages} onClick={() => onChange(page + 1)}>
-        Вперёд →
+        Вперёд
+        <ChevronRight className="icon" size={16} />
       </button>
     </nav>
   )

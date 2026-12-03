@@ -1,5 +1,6 @@
 /* Small reusable UI primitives: loader, error, empty state, form field, badge, KPI, modal. */
 import { useEffect, useId, useRef } from 'react'
+import { X } from 'lucide-react'
 
 export function Spinner({ label = 'Загрузка…' }) {
   return (
@@ -65,7 +66,24 @@ export function Field({ label, error, hint, children, ...inputProps }) {
 
 const RISK_TEXT = { Low: 'Низкий риск', Medium: 'Средний риск', High: 'Высокий риск' }
 export function RiskBadge({ level }) {
-  return <span className={`badge risk-${level.toLowerCase()}`}>{RISK_TEXT[level]}</span>
+  return <span className={`risk risk-${level.toLowerCase()}`}>{RISK_TEXT[level]}</span>
+}
+
+/** Signature element: a thin "filled share" bar (0–100). */
+export function Fill({ value, muted = false, label }) {
+  const v = Math.max(0, Math.min(100, value))
+  return (
+    <div
+      className={`fill ${muted ? 'muted-fill' : ''}`}
+      role="progressbar"
+      aria-label={label}
+      aria-valuenow={Math.round(v)}
+      aria-valuemin={0}
+      aria-valuemax={100}
+    >
+      <span style={{ transform: `scaleX(${v / 100})` }} />
+    </div>
+  )
 }
 
 export function Kpi({ label, value, sub }) {
@@ -78,13 +96,7 @@ export function Kpi({ label, value, sub }) {
   )
 }
 
-export function ProgressBar({ value }) {
-  return (
-    <div className="progress" role="progressbar" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100}>
-      <span style={{ width: `${value}%` }} />
-    </div>
-  )
-}
+export const ProgressBar = ({ value }) => <Fill value={value} label="Прогресс цели" />
 
 /** Native <dialog> modal: focus trap, Esc to close and backdrop for free. */
 export function Modal({ open, title, onClose, children }) {
@@ -100,7 +112,7 @@ export function Modal({ open, title, onClose, children }) {
         <div className="modal-head">
           <h2>{title}</h2>
           <button className="btn-icon" onClick={onClose} aria-label="Закрыть">
-            ×
+            <X className="icon" size={18} />
           </button>
         </div>
         {open && children}

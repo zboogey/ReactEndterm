@@ -30,7 +30,7 @@ function AssetCard({ asset }) {
         </div>
         <div>
           <dt>Капитализация</dt>
-          <dd>${asset.marketCap}B</dd>
+          <dd>{money(asset.marketCap, 1)}B</dd>
         </div>
       </dl>
       <RiskBadge level={asset.riskLevel} />

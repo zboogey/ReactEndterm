@@ -1,4 +1,5 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
 import { useSelector } from 'react-redux'
 import AllocateForm from '../components/AllocateForm'
 import WatchButton from '../components/WatchButton'
@@ -31,7 +32,7 @@ export default function AssetDetails() {
     ['Цена', money(asset.price, 2)],
     ['Дивидендная доходность', `${asset.dividendYield.toFixed(2)}%`],
     ['P/E', asset.peRatio ?? '—'],
-    ['Капитализация / AUM', `$${asset.marketCap}B`],
+    ['Капитализация / AUM', `${money(asset.marketCap, 1)}B`],
     ['Комиссия фонда', asset.expenseRatio ? `${asset.expenseRatio}%` : '—'],
     ['Изменение за год', `${asset.change1y > 0 ? '+' : ''}${asset.change1y}%`],
     ['Доход на $1 000 в год', money(asset.dividendYield * 10, 2)],
@@ -40,14 +41,15 @@ export default function AssetDetails() {
   return (
     <>
       <button className="btn btn-ghost back" onClick={() => navigate(-1)}>
-        ← Назад
+        <ArrowLeft className="icon" size={16} />
+        Назад
       </button>
       <div className="details">
         <section>
           <div className="details-head">
             <div>
               <h1>
-                {asset.ticker} <span className="muted">{asset.name}</span>
+                <span className="ticker-big">{asset.ticker}</span> <span className="muted">{asset.name}</span>
               </h1>
               <RiskBadge level={asset.riskLevel} />
             </div>
