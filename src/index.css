@@ -298,7 +298,9 @@ input:focus, select:focus { border-color: var(--accent); outline: 3px solid var(
 .kpi-value { font-family: var(--mono); font-size: 28px; font-weight: 500; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin: 4px 0; }
 .kpi-sub { font-size: 13px; color: var(--text-3); }
 .dash { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
-.dash > section { margin-top: 0; } /* cancel the page-level section spacing inside the row */
+/* cancel the page-level section spacing inside the dashboard row */
+.dash section { margin-top: 0; }
+.dash-side { display: flex; flex-direction: column; gap: 16px; }
 .chart-card { padding: 24px; }
 .chart-card h2 { margin-bottom: 4px; }
 .chart-card > .muted { margin-bottom: 20px; }

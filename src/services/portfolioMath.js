@@ -12,11 +12,26 @@ export const RISK_LABEL = { Low: 'Низкий', Medium: 'Средний', High:
 
 const sum = (arr, f) => arr.reduce((s, x) => s + f(x), 0)
 
-/** { sector: value } for a list of allocations */
-export function sectorBreakdown(allocations) {
+/** { key: summed value } — group allocations by any field or function */
+export function breakdownBy(allocations, key) {
+  const get = typeof key === 'function' ? key : (a) => a[key]
   const out = {}
-  for (const a of allocations) out[a.sector] = (out[a.sector] || 0) + a.totalValue
+  for (const a of allocations) {
+    const k = get(a) ?? 'Другое'
+    out[k] = (out[k] || 0) + a.totalValue
+  }
   return out
+}
+
+/** { sector: value } for a list of allocations */
+export const sectorBreakdown = (allocations) => breakdownBy(allocations, 'sector')
+
+/** { name: value } → [{ name, value, share }] sorted largest first */
+export function toShareRows(map) {
+  const total = Object.values(map).reduce((s, v) => s + v, 0) || 1
+  return Object.entries(map)
+    .map(([name, value]) => ({ name, value, share: value / total }))
+    .sort((a, b) => b.value - a.value)
 }
 
 /**

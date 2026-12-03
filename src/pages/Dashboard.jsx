@@ -2,10 +2,12 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Plot } from '@lucasmarkes/hairline/react'
-import { ErrorState, Fill, Kpi, Spinner } from '../components/ui'
+import { ErrorState, Kpi, Spinner } from '../components/ui'
+import ShareList from '../components/ShareList'
+import { useAsync } from '../hooks/useAssetsQuery'
 import { usePortfolioLogic } from '../hooks/usePortfolioLogic'
 import { assetsService } from '../services/assetsService'
-import { money, plural, SECTOR_LIMIT, sharePct } from '../services/portfolioMath'
+import { breakdownBy, money, plural, SECTOR_LIMIT, toShareRows } from '../services/portfolioMath'
 
 const POS = ['позиция', 'позиции', 'позиций']
 const GOAL_IN = ['цели', 'целях', 'целях']
@@ -43,14 +45,21 @@ export default function Dashboard() {
     return () => c.abort()
   }, [empty])
 
-  // sector breakdown as a ranked list with share-of-total bars
+  // breakdown 2: by sector (stored on each allocation)
   const sectorRows = useMemo(() => {
-    const src = empty ? catalog?.bySector || {} : sectors
-    const total = Object.values(src).reduce((s, v) => s + v, 0) || 1
-    return Object.entries(src)
-      .map(([name, value]) => ({ name, value, share: value / total }))
-      .sort((a, b) => b.value - a.value)
+    if (empty) return catalog ? toShareRows(catalog.bySector) : null
+    return toShareRows(sectors)
   }, [empty, catalog, sectors])
+
+  // breakdown 3: by asset type — the type lives in the catalog, so look it up once per set of held assets
+  const heldIds = useMemo(() => [...new Set(allocations.map((a) => a.assetId))], [allocations])
+  const held = useAsync((signal) => assetsService.getByIds(heldIds, { signal }), heldIds.join(','))
+  const typeRows = useMemo(() => {
+    if (empty) return catalog ? toShareRows(catalog.byType) : null
+    if (!held.data) return null
+    const typeById = Object.fromEntries(held.data.map((a) => [a.id, a.assetType]))
+    return toShareRows(breakdownBy(allocations, (a) => typeById[a.assetId]))
+  }, [empty, catalog, held.data, allocations])
 
   const goalData = useMemo(
     () => goals.map((g) => ({ id: g.id, name: g.title, allocated: +g.allocatedAmount.toFixed(2), target: g.targetAmount })),
@@ -61,7 +70,7 @@ export default function Dashboard() {
   if (error) return <ErrorState error={error} />
 
   const openGoal = (d) => navigate(`/goals?goal=${d.payload?.id ?? d.id}`)
-  const openSector = (name) => navigate(`/assets?sector=${encodeURIComponent(name)}`)
+  const openCatalog = (param, value) => navigate(`/assets?${param}=${encodeURIComponent(value)}`)
 
   return (
     <>
@@ -127,28 +136,23 @@ export default function Dashboard() {
           )}
         </section>
 
-        <section className="card chart-card">
-          <h2>{empty ? 'Каталог по секторам' : 'Доли секторов'}</h2>
-          <p className="muted small">{empty ? 'Число активов в секторе' : 'Доля в стоимости портфеля'}. Клик открывает каталог</p>
-          {sectorRows.length ? (
-            <ul className="sector-list">
-              {sectorRows.map((s, i) => (
-                <li key={s.name}>
-                  <button className="sector-row" onClick={() => openSector(s.name)}>
-                    <span className="name">
-                      {s.name}
-                      {!empty && s.share > SECTOR_LIMIT && <span className="over">выше 40%</span>}
-                    </span>
-                    <span className="val">{empty ? s.value : sharePct(s.share)}</span>
-                    <Fill value={s.share * 100} muted={i > 0} label={`${s.name}: доля`} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <Spinner />
-          )}
-        </section>
+        <div className="dash-side">
+          <ShareList
+            title={empty ? 'Каталог по секторам' : 'Доли секторов'}
+            subtitle={`${empty ? 'Число активов в секторе' : 'Доля в стоимости портфеля'}. Клик открывает каталог`}
+            rows={sectorRows}
+            showCount={empty}
+            onSelect={(name) => openCatalog('sector', name)}
+            flag={(r) => !empty && r.share > SECTOR_LIMIT && 'выше 40%'}
+          />
+          <ShareList
+            title={empty ? 'Каталог по типам' : 'Типы активов'}
+            subtitle={`${empty ? 'Число активов каждого типа' : 'Акции, фонды, облигации и REIT'}. Клик открывает каталог`}
+            rows={typeRows}
+            showCount={empty}
+            onSelect={(name) => openCatalog('assetType', name)}
+          />
+        </div>
       </div>
     </>
   )
